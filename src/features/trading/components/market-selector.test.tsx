@@ -49,7 +49,7 @@ describe('MarketSelector', () => {
     )
     const dialog = await openSelector()
     expect(dialog.getByRole('textbox', { name: 'Search markets' })).toBeTruthy()
-    expect(visibleMarkets()).toEqual(['Select ANT/USDC', 'Select SOL/USDC'])
+    expect(visibleMarkets()).toEqual(['Select SOL/USDC'])
     expect(
       dialog
         .getByRole('button', { name: 'Select SOL/USDC' })
@@ -62,7 +62,7 @@ describe('MarketSelector', () => {
     render(<MarketSelector marketId={1} onMarketChange={vi.fn()} />)
     const dialog = await openSelector()
     fireEvent.click(dialog.getByRole('tab', { name: 'Equities' }))
-    expect(visibleMarkets()).toEqual(['Select ANT/USDC'])
+    expect(visibleMarkets()).toEqual([])
     fireEvent.click(dialog.getByRole('tab', { name: 'Crypto' }))
     fireEvent.change(dialog.getByRole('textbox'), {
       target: { value: 'no such market' },
@@ -141,7 +141,7 @@ describe('MarketSelector', () => {
     await waitFor(() => expect(document.activeElement).toBe(search))
     fireEvent.keyDown(search, { key: 'ArrowDown' })
     expect(document.activeElement).toBe(
-      dialog.getByRole('button', { name: 'Select ANT/USDC' }),
+      dialog.getByRole('button', { name: 'Select SOL/USDC' }),
     )
     fireEvent.keyDown(document.activeElement!, { key: 'End' })
     expect(document.activeElement).toBe(
@@ -167,27 +167,26 @@ describe('MarketSelector', () => {
     render(<MarketSelector marketId={1} onMarketChange={onMarketChange} />)
     const dialog = await openSelector()
     fireEvent.change(dialog.getByRole('textbox'), {
-      target: { value: 'aNt / UsDc' },
+      target: { value: 'sOl / UsDc' },
     })
     fireEvent.keyDown(dialog.getByRole('textbox'), { key: 'Enter' })
-    expect(onMarketChange).toHaveBeenCalledExactlyOnceWith(0)
+    expect(onMarketChange).not.toHaveBeenCalled()
   })
 
-  it('shows ANT as selected and switches back to SOL', async () => {
+  it('excludes the removed ANT market from saved favorites and search', async () => {
+    window.localStorage.setItem(MARKET_FAVORITES_KEY, '[0,1]')
     const onMarketChange = vi.fn()
-    render(<MarketSelector marketId={0} onMarketChange={onMarketChange} />)
-    expect(
-      screen.getByRole('button', { name: 'Select market, ANT/USDC' }),
-    ).toBeTruthy()
+    render(<MarketSelector marketId={1} onMarketChange={onMarketChange} />)
     const dialog = await openSelector()
-    expect(
-      dialog
-        .getByRole('button', { name: 'Select ANT/USDC' })
-        .getAttribute('aria-current'),
-    ).toBe('true')
-    fireEvent.click(dialog.getByRole('button', { name: 'Select SOL/USDC' }))
-    expect(onMarketChange).toHaveBeenCalledExactlyOnceWith(1)
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    fireEvent.click(dialog.getByRole('tab', { name: /Favorites/ }))
+    expect(visibleMarkets()).toEqual(['Select SOL/USDC'])
+    fireEvent.click(dialog.getByRole('tab', { name: 'All' }))
+    fireEvent.change(dialog.getByRole('textbox'), {
+      target: { value: 'ANT/USDC' },
+    })
+    expect(dialog.getByText('No markets found')).toBeTruthy()
+    fireEvent.keyDown(dialog.getByRole('textbox'), { key: 'Enter' })
+    expect(onMarketChange).not.toHaveBeenCalled()
   })
 
   it('cannot open while a market change is pending', () => {

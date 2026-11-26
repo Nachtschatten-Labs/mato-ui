@@ -36,10 +36,9 @@ prefix. Builds reject browser RPC URL overrides.
 
 The public read API is `https://read-api-production-f8ea.up.railway.app`.
 `pnpm mainnet:verify` checks the configured local RPC's genesis hash, observed
-program upgrade slot, both markets' mints/config/vaults, and their API configurations.
+program upgrade slot, the SOL/USDC market's mints/config/vaults, and its API configuration.
 The release expects the SOL/USDC open-liquidity market (`kind: 0`) recreated on
-2026-11-10 and the ANT/USDC open-liquidity market created on 2026-11-19. ANT's
-mint and vault use Token-2022; SOL and USDC use the legacy token program. The
+2026-11-10. SOL and USDC use the legacy token program. The
 verifier reports active flows separately from account compatibility.
 It does not read Cloudflare secret contents. Existing production RPC secrets must
 be confirmed independently before opening the service.

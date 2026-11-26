@@ -20,13 +20,12 @@ describe('mainnet market catalog', () => {
         expect(
           filterAndSortMarkets({ ...defaults, query }).map((m) => m.id),
         ).toEqual([market.id])
-      expect(filterAndSortMarkets({ ...defaults, query: 'MATO' })).toEqual([])
+      for (const query of ['MATO', 'ANT/USDC', 'Anthropic'])
+        expect(filterAndSortMarkets({ ...defaults, query })).toEqual([])
     },
   )
-  it('discards favorites for markets absent from mainnet', () => {
-    expect(parseMarketFavorites('[4,2,4,1,0,1,0,99,"0","1",null]')).toEqual([
-      1, 0,
-    ])
+  it('discards favorites for unlisted markets', () => {
+    expect(parseMarketFavorites('[4,2,4,1,0,1,0,99,"0","1",null]')).toEqual([1])
     for (const value of [null, 'invalid', '{}', 'null'])
       expect(parseMarketFavorites(value)).toEqual([])
   })

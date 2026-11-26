@@ -19,9 +19,10 @@ describe('market selection', () => {
     },
   )
   it.each([{ market: 0 }, { market: '0' }, new URLSearchParams('market=0')])(
-    'accepts ANT market ID zero from %o',
+    'falls back to SOL for the removed ANT market from %o',
     (search) => {
-      expect(parseMarketSearch(search)).toEqual({ market: 0 })
+      expect(parseMarketSearch(search)).toEqual({ market: 1 })
+      expect(() => getMarketDefinition(0)).toThrow('Unsupported market')
     },
   )
   it.each([{ market: 1 }, { market: '1' }, new URLSearchParams('market=1')])(

@@ -13,7 +13,7 @@ import { useWalletTokenBalance } from './use-wallet-token-balance'
 
 const OWNER = '11111111111111111111111111111112' as Address
 const USDC = getMarketDefinition(1).quoteMint
-const ANT = getMarketDefinition(0).baseMint
+const OTHER_TOKEN = '11111111111111111111111111111113' as Address
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => {
@@ -25,7 +25,7 @@ afterEach(() => {
 function setup() {
   const balances = new Map<string, bigint>([
     [USDC, 100_000_000n],
-    [ANT, 10_000_000n],
+    [OTHER_TOKEN, 10_000_000n],
     [WRAPPED_SOL_MINT, 0n],
   ])
   const store = createDefaultClientStore({
@@ -83,7 +83,7 @@ async function advance(ms = 0) {
   await act(async () => vi.advanceTimersByTimeAsync(ms))
 }
 
-it.each([USDC, ANT])(
+it.each([USDC, OTHER_TOKEN])(
   'recovers a stale post-transaction balance for %s without reloading',
   async (mint) => {
     const { balances, wrapper } = setup()
@@ -126,12 +126,12 @@ it('refreshes wrapped SOL included in the spendable SOL balance', async () => {
 
 it('refreshes when returning to the tab between polls', async () => {
   const { balances, wrapper } = setup()
-  const { result } = renderHook(() => useWalletTokenBalance(ANT, 6), {
+  const { result } = renderHook(() => useWalletTokenBalance(OTHER_TOKEN, 6), {
     wrapper,
   })
   await advance(8_000)
   expect(result.current.balanceUi).toBe(10)
-  balances.set(ANT, 12_000_000n)
+  balances.set(OTHER_TOKEN, 12_000_000n)
   await act(async () => {
     window.dispatchEvent(new Event('focus'))
     await vi.advanceTimersByTimeAsync(1)
@@ -141,7 +141,7 @@ it('refreshes when returning to the tab between polls', async () => {
 
 it('stops polling and clears balances after disconnecting', async () => {
   const { fetchToken, fetchWrapped, store, wrapper } = setup()
-  const { result } = renderHook(() => useWalletTokenBalance(ANT, 6), {
+  const { result } = renderHook(() => useWalletTokenBalance(OTHER_TOKEN, 6), {
     wrapper,
   })
   await advance()

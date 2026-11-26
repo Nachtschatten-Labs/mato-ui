@@ -23,14 +23,6 @@ const markets = [
     minimumBaseDepositAtoms: 1000000n,
     market: 'FUDH6hiwDNjdQKbH7fveFFPoEE3mXk9i1g2WbgnSqob3',
   },
-  {
-    id: 0,
-    base: 'ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe',
-    baseDecimals: 6,
-    baseTokenProgram: 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
-    minimumBaseDepositAtoms: 1000n,
-    market: 'H16ZeZee8yGw94kGVx4aEHmC8PwWjwuLuqsW2g8MK2Pz',
-  },
 ]
 function check(condition, message) {
   if (!condition) throw new Error(message)
