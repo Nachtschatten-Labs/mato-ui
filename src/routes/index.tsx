@@ -1,17 +1,17 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { parseMarketSearch } from '@/features/trading/constants'
 import { LandingPage } from '@/features/landing/landing-page'
-import { faqs, MATO_X_URL, MATO_TELEGRAM_URL } from '@/features/landing/content'
+import { MATO_X_URL, MATO_TELEGRAM_URL } from '@/features/landing/content'
 import landingCss from '@/features/landing/landing.css?url'
 
-const title = 'Mato: Better execution through continuous streams'
+const title = 'Mato · Continuous DCA on Solana'
 const description =
-  'Put your trading interval to work. Mato clears overlapping buy and sell streams together at one shared price. Continuous DCA and TWAP for SOL/USDC on Solana.'
+  'Buy or sell tokens over time on Mato, a decentralized exchange on Solana. Choose the amount and duration for continuous dollar-cost averaging (DCA).'
 const siteUrl =
   import.meta.env.VITE_SITE_URL?.replace(/\/$/, '') ?? 'https://mato.markets'
 const imageUrl = `${siteUrl}/mato-social-card.png`
 const imageAlt =
-  'Mato: Better execution. One continuous stream. Overlapping buy and sell streams on Solana.'
+  'Buy the drip. Continuous DCA on Solana with Mato. A glassy Solana drop over a forest lake.'
 
 export const Route = createFileRoute('/')({
   beforeLoad: ({ location }) => {
@@ -54,17 +54,6 @@ export const Route = createFileRoute('/')({
           url: 'https://mato.markets',
           logo: 'https://mato.markets/icon-512.png',
           sameAs: [MATO_X_URL, MATO_TELEGRAM_URL],
-        },
-      },
-      {
-        'script:ld+json': {
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: faqs.map(({ question, answer }) => ({
-            '@type': 'Question',
-            name: question,
-            acceptedAnswer: { '@type': 'Answer', text: answer },
-          })),
         },
       },
     ],

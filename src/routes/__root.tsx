@@ -136,7 +136,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 function RootLayout() {
   const location = useRouterState({ select: (state) => state.location })
   const pathname = location.pathname.replace(/\/$/, '') || '/'
-  if (['/', '/welcome', '/terms', '/privacy'].includes(pathname))
+  if (['/', '/welcome', '/docs', '/terms', '/privacy'].includes(pathname))
     return <Outlet />
 
   const marketId =
