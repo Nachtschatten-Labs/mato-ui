@@ -1,24 +1,26 @@
 # Mato
 
-> Mato is a Solana trading venue for continuous DCA and TWAP-style execution using continuous clearing auctions. It is not a router that schedules separate swaps at other venues.
+> Mato is a decentralized exchange on Solana for buying or selling tokens over time. It uses continuous clearing auctions for dollar-cost averaging (DCA) and time-weighted average price (TWAP) strategies.
 
 ## Product facts
 
-- The app currently supports SOL/USDC.
+- The app currently supports buying and selling SOL in the SOL/USDC market. More markets are planned.
 - A trader funds one stream and chooses an amount and duration, from 5 seconds to months.
-- The market sets a shared clearing price every 200ms from the ratio of aggregate buy and sell flows, including liquidity providers. Buyers and sellers in the same slot share the price before fees. Slot timing can vary with the network; 200ms is not a transaction-confirmation guarantee.
-- The platform fee is 0.02% to 0.1%, depending on the asset, without an additional destination-venue fee. Network fees and account rent can also apply. Consult the app for the current fee.
-- No bid–ask spread does not mean no price impact, no fees, or a guaranteed execution price. Longer durations reduce flow per moment for the same amount; prices can still move against the trader.
-- Shared slot pricing reduces transaction-ordering advantages; it does not guarantee elimination of MEV or sandwich attacks.
+- The ratio of buy and sell flows sets a shared price for each Solana slot. Buyers and sellers in the same slot share that price before fees. Slot timing varies with the network.
+- Solvers can compete to improve prices by adjusting their trading flows. The auction does not guarantee the best price across exchanges.
+- Consult the app for the current market fee, which is deducted from the tokens received. Solana network fees and account rent can also apply.
+- There is no bid–ask spread within a slot. Fees and price impact can still apply. Longer durations reduce flow per moment for the same amount. Prices can still move against the trader.
+- Shared slot pricing reduces transaction-ordering advantages. MEV and sandwich attacks remain possible.
 - Active streams can be paused, resumed, or closed. Available output can be withdrawn. These actions require wallet transactions and network fees.
-- If there is no opposing flow, execution does not accrue for those slots; unused input remains refundable.
+- If there is no opposing flow, no exchange takes place in those slots. Unused input remains refundable.
 - Clearing prices can be recomputed from on-chain flow data.
 - Mato is experimental, has limited liquidity, and has not been fully audited.
 - Mato does not recommend when to buy or sell. Trading involves market and smart-contract risk, including loss of funds.
 
 ## Links
 
-- [Homepage and FAQ](https://mato.markets/)
+- [Homepage](https://mato.markets/)
+- [How Mato works and FAQ](https://mato.markets/docs)
 - [Trading app](https://mato.markets/trade?market=1)
 - [Mato on X](https://x.com/MatoMarkets)
 - [Telegram community](https://t.me/+MIhTBMAU_q1lZmNi)

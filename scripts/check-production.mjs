@@ -66,6 +66,7 @@ try {
 
   for (const [path, content] of [
     ['/', null],
+    ['/docs', null],
     ['/trade?market=1', 'Trade SOL/USDC'],
     ['/trade?market=0', 'Trade ANT/USDC'],
     ['/rent', 'Rent accounts'],
@@ -81,53 +82,62 @@ try {
       assert.ok(text.includes(content), `${path} must contain its page content`)
     }
     assert.ok(html.includes('</html>'), `${path} must finish rendering`)
-    if (path === '/') {
+    if (path === '/' || path === '/docs') {
       const document = new JSDOM(html).window.document
       assert.equal(document.querySelectorAll('h1').length, 1)
-      // Check rendered content without coupling deployment to marketing copy.
-      assert.ok(
-        document.querySelector('main h1#hero-title')?.textContent.trim(),
-        '/ must render a non-empty hero heading',
-      )
-      assert.ok(
-        document.querySelector('#how-it-works .explorer-plot[role="slider"]'),
-        '/ must render the interactive stream explorer',
-      )
-      const meta = (selector) => {
-        const elements = document.querySelectorAll(selector)
-        assert.equal(elements.length, 1, `${selector} must not be duplicated`)
-        return elements[0].getAttribute('content')
-      }
-      assert.equal(meta('meta[name="twitter:card"]'), 'summary_large_image')
-      const image = meta('meta[property="og:image"]')
-      assert.equal(image, meta('meta[name="twitter:image"]'))
-      assert.equal(new URL(image).pathname, '/mato-social-card.png')
+      assert.ok(document.querySelector('main a[href="/trade?market=1"]'))
+      assert.ok(!document.body.textContent.includes('Connect wallet'))
       const schemas = [
         ...document.querySelectorAll('script[type="application/ld+json"]'),
       ].map((script) => JSON.parse(script.textContent))
-      const organization = schemas.find(
-        (schema) => schema['@type'] === 'Organization',
-      )
-      assert.equal(organization?.name, 'Mato')
       const faq = schemas.find((schema) => schema['@type'] === 'FAQPage')
-      const visibleFaqs = [...document.querySelectorAll('.faq-list details')]
-      assert.equal(faq?.mainEntity.length, visibleFaqs.length)
-      assert.ok(visibleFaqs.length > 0)
-      const normalize = (value) => value.replace(/\s+/g, ' ').trim()
-      visibleFaqs.forEach((entry, index) => {
-        assert.equal(
-          normalize(faq.mainEntity[index].name),
-          normalize(entry.querySelector('summary').textContent),
+      if (path === '/') {
+        // Check rendered content without coupling deployment to marketing copy.
+        assert.ok(
+          document.querySelector('main h1#hero-title')?.textContent.trim(),
+          '/ must render a non-empty hero heading',
         )
-        assert.equal(
-          normalize(faq.mainEntity[index].acceptedAnswer.text),
-          normalize(entry.querySelector('p').textContent),
+        assert.ok(document.querySelector('main a[href="/docs"]'))
+        assert.ok(document.querySelector('main a[href="#why-mato"]'))
+        assert.ok(
+          document.querySelector('#why-mato a[href="/docs#how-it-works"]'),
         )
-      })
-      const durations = [
-        ...document.querySelectorAll('.stream-duration button'),
-      ].map((button) => button.textContent)
-      assert.deepEqual(durations, ['1 day', '1 week', '1 month'])
+        assert.ok(document.querySelector('#why-mato a[href="/trade?market=1"]'))
+        assert.equal(faq, undefined)
+        assert.equal(document.querySelector('.explorer-plot, .faq-list'), null)
+        const meta = (selector) => {
+          const elements = document.querySelectorAll(selector)
+          assert.equal(elements.length, 1, `${selector} must not be duplicated`)
+          return elements[0].getAttribute('content')
+        }
+        assert.equal(meta('meta[name="twitter:card"]'), 'summary_large_image')
+        const image = meta('meta[property="og:image"]')
+        assert.equal(image, meta('meta[name="twitter:image"]'))
+        assert.equal(new URL(image).pathname, '/mato-social-card.png')
+        const organization = schemas.find(
+          (schema) => schema['@type'] === 'Organization',
+        )
+        assert.equal(organization?.name, 'Mato')
+      } else {
+        assert.ok(
+          document.querySelector('#how-it-works .explorer-plot[role="slider"]'),
+          '/docs must render the interactive stream explorer',
+        )
+        const visibleFaqs = [...document.querySelectorAll('.faq-list details')]
+        assert.equal(faq?.mainEntity.length, visibleFaqs.length)
+        assert.ok(visibleFaqs.length > 0)
+        const normalize = (value) => value.replace(/\s+/g, ' ').trim()
+        visibleFaqs.forEach((entry, index) => {
+          assert.equal(
+            normalize(faq.mainEntity[index].name),
+            normalize(entry.querySelector('summary').textContent),
+          )
+          assert.equal(
+            normalize(faq.mainEntity[index].acceptedAnswer.text),
+            normalize(entry.querySelector('p').textContent),
+          )
+        })
+      }
     }
     if (path === '/terms' || path === '/privacy') {
       assert.ok(
@@ -159,6 +169,7 @@ try {
           [...document.querySelectorAll('loc')].map((node) => node.textContent),
           [
             'https://mato.markets/',
+            'https://mato.markets/docs',
             'https://mato.markets/trade',
             'https://mato.markets/terms',
             'https://mato.markets/privacy',
