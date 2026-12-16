@@ -220,15 +220,7 @@ export function MarketSelector({
         finalFocus={triggerRef}
       >
         <div className="flex shrink-0 items-center justify-between px-5 pt-5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <DialogTitle className="text-xl tracking-tight">
-              Markets
-            </DialogTitle>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-[10px] font-normal tracking-wide text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-accent-strong" />
-              DEVNET
-            </span>
-          </div>
+          <DialogTitle className="text-xl tracking-tight">Markets</DialogTitle>
           <DialogClose
             aria-label="Close market selector"
             className="-mr-2 flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
